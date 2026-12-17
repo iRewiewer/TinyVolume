@@ -1,0 +1,7 @@
+.codex/
+.git/
+.vs/
+**/bin/
+**/obj/
+**/.env
+**/.env.*

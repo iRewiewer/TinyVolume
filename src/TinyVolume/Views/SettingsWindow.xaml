@@ -1,0 +1,77 @@
+<Window x:Class="TinyVolume.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:ClassModifier="internal"
+        Title="TinyVolume Settings"
+        Width="540" Height="550" MinWidth="400" MinHeight="330"
+        WindowStartupLocation="CenterScreen"
+        PreviewKeyDown="OnWindowKeyDown">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Margin="0,0,0,12">
+            <TextBlock Text="Playback devices" FontSize="20" FontWeight="SemiBold" />
+            <TextBlock Margin="0,4,0,0" TextWrapping="Wrap"
+                       Text="Set the order and visibility in the mixer. Hidden devices stay available to Windows." />
+        </StackPanel>
+
+        <Grid x:Name="DeviceListArea" Grid.Row="1" ClipToBounds="True">
+            <ListBox x:Name="DeviceList" AutomationProperties.Name="Playback devices"
+                     ScrollViewer.CanContentScroll="False"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     SelectionChanged="OnSelectionChanged"
+                     PreviewMouseLeftButtonDown="OnDevicePointerPressed"
+                     PreviewMouseLeftButtonUp="OnDevicePointerReleased"
+                     PreviewMouseMove="OnDevicePointerMoved"
+                     AllowDrop="True"
+                     PreviewDragOver="OnDeviceDragOver"
+                     PreviewDragLeave="OnDeviceDragLeave"
+                     PreviewDrop="OnDeviceDrop">
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="AutomationProperties.Name" Value="{Binding Label}" />
+                    </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Margin="4,5">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Margin="0,0,12,0" VerticalAlignment="Center"
+                                       Text="{Binding Label}" TextTrimming="CharacterEllipsis"
+                                       ToolTip="{Binding Label}" />
+                            <CheckBox Grid.Column="1" VerticalAlignment="Center" Content="Show in mixer"
+                                      IsChecked="{Binding ShowInMixer, Mode=OneWay}"
+                                      AutomationProperties.Name="{Binding VisibilityLabel}"
+                                      Click="OnVisibilityClick" />
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <TextBlock x:Name="EmptyMessage" Margin="12" Visibility="Collapsed"
+                       IsHitTestVisible="False" Text="No playback devices found." />
+            <Canvas IsHitTestVisible="False">
+                <Line x:Name="DropMarker" Visibility="Collapsed" StrokeThickness="2"
+                      Stroke="{DynamicResource {x:Static SystemColors.HighlightBrushKey}}" />
+            </Canvas>
+        </Grid>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,12,0,0">
+            <Button x:Name="MoveUpButton" Content="_Up" MinWidth="76" Margin="0,0,8,0"
+                    Click="OnMoveUpClick" IsEnabled="False" ToolTip="Move up (Alt+Up)" />
+            <Button x:Name="MoveDownButton" Content="_Down" MinWidth="76"
+                    Click="OnMoveDownClick" IsEnabled="False" ToolTip="Move down (Alt+Down)" />
+        </StackPanel>
+
+        <TextBlock x:Name="ErrorMessage" Grid.Row="3" Margin="0,12,0,0"
+                   Visibility="Collapsed" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+    </Grid>
+</Window>
